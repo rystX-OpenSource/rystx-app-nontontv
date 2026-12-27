@@ -1,0 +1,68 @@
+name: Build NontonTV rystX
+
+on:
+  push:
+    branches: [ master, main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # This repo is text-only: binary assets are fetched at build time from
+      # upstream hariimurti/NontonTV at a pinned commit. Screenshots are
+      # cosmetic and intentionally not fetched.
+      - name: Fetch binary assets from upstream
+        env:
+          UPSTREAM: https://raw.githubusercontent.com/hariimurti/NontonTV/9f1a0e36f0497bd78dc80d247819c9ea3ca5e9ed
+        run: |
+          set -euo pipefail
+          for f in \
+            gradle/wrapper/gradle-wrapper.jar \
+            app/libs/extension-ffmpeg-release.aar \
+            app/src/main/res/font/capture_it.ttf \
+            app/src/main/ic_launcher-playstore.png \
+            app/src/main/res/mipmap-mdpi/ic_launcher.png \
+            app/src/main/res/mipmap-mdpi/ic_launcher_round.png \
+            app/src/main/res/mipmap-hdpi/ic_launcher.png \
+            app/src/main/res/mipmap-hdpi/ic_launcher_round.png \
+            app/src/main/res/mipmap-xhdpi/ic_launcher.png \
+            app/src/main/res/mipmap-xhdpi/ic_launcher_round.png \
+            app/src/main/res/mipmap-xhdpi/ic_banner.png \
+            app/src/main/res/mipmap-xxhdpi/ic_launcher.png \
+            app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png \
+            app/src/main/res/mipmap-xxxhdpi/ic_launcher.png \
+            app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+          do
+            mkdir -p "$(dirname "$f")"
+            echo "Fetching $f"
+            curl -fL --retry 3 -o "$f" "$UPSTREAM/$f"
+            test -s "$f"
+          done
+          chmod +x gradlew
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK platform 35 + build-tools 35
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nontontv-rystx-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
