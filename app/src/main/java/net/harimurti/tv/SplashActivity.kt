@@ -62,7 +62,7 @@ class SplashActivity : AppCompatActivity() {
                     try {
                         val content = response.content()
                         if (content.isNullOrBlank()) throw Exception("null content")
-                        if (!response.isSuccessful) throw Exception(response.message())
+                        if (!response.isSuccessful) throw Exception(response.message)
                         val ghUsers = Gson().fromJson(content, Array<GithubUser>::class.java)
                         val users = ghUsers.toStringContributor()
                         preferences.contributors = users
@@ -147,7 +147,7 @@ class SplashActivity : AppCompatActivity() {
             override fun onResponse(call: Call, response: Response) {
                 val content = response.content()
                 if (!response.isSuccessful || content.isNullOrBlank()) {
-                    Log.e("HttpClient", "Could not check new update! ${response.message()}")
+                    Log.e("HttpClient", "Could not check new update! ${response.message}")
                     return lunchMainActivity()
                 }
 

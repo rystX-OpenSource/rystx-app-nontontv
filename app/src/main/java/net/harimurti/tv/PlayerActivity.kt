@@ -46,6 +46,7 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.trackselection.MappingTrackSelector
 import androidx.media3.exoplayer.upstream.DefaultAllocator
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
+import androidx.media3.ui.PlayerView
 import android.app.ActivityManager
 import android.content.Context as AndroidContext
 import net.harimurti.tv.databinding.ActivityPlayerBinding
@@ -82,7 +83,7 @@ class PlayerActivity : AppCompatActivity() {
     private var isLocked = false
 
     private val broadcastReceiver: BroadcastReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent) {
+        override fun onReceive(context: AndroidContext, intent: Intent) {
             when(intent.getStringExtra(PLAYER_CALLBACK)) {
                 RETRY_PLAYBACK -> retryPlayback(true)
                 CLOSE_PLAYER -> finish()
@@ -166,9 +167,9 @@ class PlayerActivity : AppCompatActivity() {
                     doubleTapFinish(click,isLeft)
                 }
             })
-            setControllerVisibilityListener {
-                setChannelInformation (it == View.VISIBLE)
-            }
+            setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { visibility ->
+                setChannelInformation(visibility == View.VISIBLE)
+            })
         }
         bindingControl.trackSelection.setOnClickListener { showTrackSelector() }
         bindingControl.buttonExit.apply {

@@ -91,7 +91,7 @@ class FilePickerDialog(context: Context) : Dialog(context), OnItemClickListener 
         mFileListAdapter = FileListAdapter(internalList, context, properties)
         mFileListAdapter!!.setNotifyItemCheckedListener {
             positiveBtnNameStr =
-                if (positiveBtnNameStr == null) context.resources.getString(R.string.choose_button_label) else positiveBtnNameStr
+                if (positiveBtnNameStr == null) context.resources.getString(com.developer.filepicker.R.string.choose_button_label) else positiveBtnNameStr
             val size1 = MarkedItemList.getFileCount()
             if (size1 == 0) {
                 select.isEnabled = false
@@ -165,7 +165,7 @@ class FilePickerDialog(context: Context) : Dialog(context), OnItemClickListener 
     override fun onStart() {
         super.onStart()
         positiveBtnNameStr =
-            if (positiveBtnNameStr == null) context.resources.getString(R.string.choose_button_label) else positiveBtnNameStr
+            if (positiveBtnNameStr == null) context.resources.getString(com.developer.filepicker.R.string.choose_button_label) else positiveBtnNameStr
         select.text = positiveBtnNameStr
         prepareDialog()
         listView.onItemClickListener = this
@@ -182,7 +182,7 @@ class FilePickerDialog(context: Context) : Dialog(context), OnItemClickListener 
         if (properties.offset.isDirectory && validateOffsetPath()) {
             currLoc = File(properties.offset.path)
             val parent = FileListItem()
-            parent.filename = context.getString(R.string.label_parent_dir)
+            parent.filename = context.getString(com.developer.filepicker.R.string.label_parent_dir)
             parent.isDirectory = true
             parent.location = currLoc.parentFile?.path
             parent.time = currLoc.lastModified()
@@ -222,7 +222,7 @@ class FilePickerDialog(context: Context) : Dialog(context), OnItemClickListener 
                     internalList.clear()
                     if (currLoc.name != properties.root.name) {
                         val parent = FileListItem()
-                        parent.filename = context.getString(R.string.label_parent_dir)
+                        parent.filename = context.getString(com.developer.filepicker.R.string.label_parent_dir)
                         parent.isDirectory = true
                         parent.location = currLoc.parentFile?.path
                         parent.time = currLoc.lastModified()
@@ -236,10 +236,10 @@ class FilePickerDialog(context: Context) : Dialog(context), OnItemClickListener 
                     )
                     mFileListAdapter!!.notifyDataSetChanged()
                 } else {
-                    Toast.makeText(context, R.string.error_dir_access, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, com.developer.filepicker.R.string.error_dir_access, Toast.LENGTH_SHORT).show()
                 }
             } else {
-                val fmark: MaterialCheckbox = view.findViewById(R.id.file_mark)
+                val fmark: MaterialCheckbox = view.findViewById(com.developer.filepicker.R.id.file_mark)
                 fmark.performClick()
             }
         }
@@ -361,7 +361,7 @@ class FilePickerDialog(context: Context) : Dialog(context), OnItemClickListener 
     override fun show() {
         super.show()
         positiveBtnNameStr =
-            if (positiveBtnNameStr == null) context.resources.getString(R.string.choose_button_label) else positiveBtnNameStr
+            if (positiveBtnNameStr == null) context.resources.getString(com.developer.filepicker.R.string.choose_button_label) else positiveBtnNameStr
         select.text = positiveBtnNameStr
         val size = MarkedItemList.getFileCount()
         if (size == 0) {
@@ -388,7 +388,7 @@ class FilePickerDialog(context: Context) : Dialog(context), OnItemClickListener 
                 internalList.clear()
                 if (currLoc.name != properties.root.name) {
                     val parent = FileListItem()
-                    parent.filename = context.getString(R.string.label_parent_dir)
+                    parent.filename = context.getString(com.developer.filepicker.R.string.label_parent_dir)
                     parent.isDirectory = true
                     parent.location = currLoc.parentFile?.path
                     parent.time = currLoc.lastModified()
