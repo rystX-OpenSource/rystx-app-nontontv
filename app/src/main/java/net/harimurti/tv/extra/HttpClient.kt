@@ -1,31 +1,26 @@
 package net.harimurti.tv.extra
 
 import net.harimurti.tv.App
+import net.harimurti.tv.model.Source
 import okhttp3.Call
 import okhttp3.Cache
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
-import java.util.concurrent.TimeUnit
 
 /**
- * OkHttp with the platform default TLS trust manager.
- * Upstream installed a trust-all X509TrustManager + always-true hostname
- * verifier globally; that is removed. Servers with broken/self-signed
- * certificates will now fail visibly instead of silently connecting.
+ * OkHttp with platform default TLS (trust-all removed in fork).
+ * Optional per-source headers + proxy + global DoH for geo-block workaround.
  */
-class HttpClient(private val useCache: Boolean) {
+class HttpClient(
+    private val useCache: Boolean,
+    private val source: Source? = null
+) {
     fun create(request: Request): Call {
-        val cacheFile = File(App.context.cacheDir, "HttpClient")
-        val cacheSize = 10L * 1024L * 1024L
-        val client = OkHttpClient.Builder()
-            .followRedirects(true)
-            .followSslRedirects(true)
-            .retryOnConnectionFailure(true)
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-
-        if (useCache) client.cache(Cache(cacheFile, cacheSize))
-        return client.build().newCall(request)
+        val builder = GeoHttp.builder(source?.proxy, Preferences().dohEnabled)
+        if (useCache) builder.cache(Cache(File(App.context.cacheDir, "HttpClient"), 10L * 1024 * 1024))
+        val headers = HeaderSpec.parse(source?.headers)
+        val finalRequest = if (headers.isEmpty()) request else
+            request.newBuilder().apply { HeaderSpec.apply(this, headers) }.build()
+        return builder.build().newCall(finalRequest)
     }
 }

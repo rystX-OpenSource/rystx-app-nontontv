@@ -29,6 +29,9 @@ import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.okhttp.OkHttpDataSource
+import net.harimurti.tv.extra.GeoHttp
+import net.harimurti.tv.extra.HeaderSpec
 import androidx.media3.datasource.rtmp.RtmpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
@@ -349,18 +352,27 @@ class PlayerActivity : AppCompatActivity() {
 
         // create mediaitem
         val userAgent = current?.userAgent ?: "NontonTV/${BuildConfig.VERSION_NAME} (Android ${Build.VERSION.RELEASE})"
-        val referer = current?.referer.toString()
         val streamUrl = current?.streamUrl?.decodeUrl()
         val mediaItem = MediaItem.fromUri(Uri.parse(streamUrl))
 
-        // create some factory
-        val httpDataSourceFactory = DefaultHttpDataSource.Factory()
-            .setAllowCrossProtocolRedirects(true)
-            .setUserAgent(userAgent)
-            .setConnectTimeoutMs(15_000)
-            .setReadTimeoutMs(30_000)
-        if (current?.referer != null)
-            httpDataSourceFactory.setDefaultRequestProperties(mapOf(Pair("referer", referer)))
+        // create some factory; geo workaround headers/proxy/DoH via OkHttp
+        val geoHeaders = HeaderSpec.merge(
+            HeaderSpec.parse(current?.headers),
+            mapOf("Referer" to current?.referer, "Origin" to current?.origin,
+                  "X-Forwarded-For" to current?.forwardedFor))
+        val useOkHttp = !current?.proxy.isNullOrBlank() || preferences.dohEnabled || geoHeaders.isNotEmpty()
+        val httpDataSourceFactory: androidx.media3.datasource.HttpDataSource.Factory =
+            if (useOkHttp) {
+                OkHttpDataSource.Factory(GeoHttp.builder(current?.proxy, preferences.dohEnabled).build())
+                    .setUserAgent(userAgent)
+                    .setDefaultRequestProperties(geoHeaders)
+            } else {
+                DefaultHttpDataSource.Factory()
+                    .setAllowCrossProtocolRedirects(true)
+                    .setUserAgent(userAgent)
+                    .setConnectTimeoutMs(15_000)
+                    .setReadTimeoutMs(30_000)
+            }
         val dataSourceFactory = DefaultDataSource.Factory(this, httpDataSourceFactory)
         val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
         val drmLicense = Playlist.cached.drmLicenses.firstOrNull {

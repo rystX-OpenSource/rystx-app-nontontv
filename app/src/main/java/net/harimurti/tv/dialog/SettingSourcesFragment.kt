@@ -19,6 +19,7 @@ import net.harimurti.tv.R
 import net.harimurti.tv.adapter.SourcesAdapter
 import net.harimurti.tv.databinding.SettingSourcesFragmentBinding
 import net.harimurti.tv.extension.isLinkUrl
+import net.harimurti.tv.extra.ProxyParse
 import net.harimurti.tv.extra.SourceChecker
 import net.harimurti.tv.model.Source
 import java.io.File
@@ -93,9 +94,16 @@ class SettingSourcesFragment: Fragment() {
             inputSource.isEnabled = false
             inputSource.setText(R.string.checking_url)
 
+            val proxyInput = binding.inputProxy.text.toString().trim()
+            if (!ProxyParse.isValid(proxyInput)) {
+                Toast.makeText(context, R.string.geo_invalid_proxy, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
             val source = Source().apply {
                 path = input
                 active = true
+                headers = binding.inputHeaders.text.toString().trim()
+                proxy = proxyInput
             }
 
             SourceChecker().set(source, object: SourceChecker.Result{

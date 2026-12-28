@@ -25,6 +25,10 @@ class M3uTool {
                     chRaw.userAgent = it.findPattern(".*http-user-agent=(.+?)\$")
                 if (it.contains("referrer"))
                     chRaw.referer = it.findPattern(".*http-referrer=(.+?)\$")
+                if (it.contains("origin"))
+                    chRaw.origin = it.findPattern(".*http-origin=(.+?)\$")
+                if (it.contains("forwarded"))
+                    chRaw.forwardedFor = it.findPattern(".*http-x-forwarded-for=(.+?)\$")
                 chReset = false
                 return@forEach
             }
@@ -61,6 +65,8 @@ class M3uTool {
                 chRaw.streamUrl = it.findPattern("(.+?)(\\|.*)?")?.trim() ?: it.trim()
                 chRaw.userAgent = chRaw.userAgent ?: it.findPattern(".*\\|user-agent=(.+?)(\\|.*)?")
                 chRaw.referer = chRaw.referer ?: it.findPattern(".*\\|referer=(.+?)(\\|.*)?")
+                chRaw.origin = chRaw.origin ?: it.findPattern(".*\\|origin=(.+?)(\\|.*)?")
+                chRaw.forwardedFor = chRaw.forwardedFor ?: it.findPattern(".*\\|x-forwarded-for=(.+?)(\\|.*)?")
 
                 val drmId = chRaw.drmKey?.toCRC32()
                 val drmIsExist = result.drmLicenses.firstOrNull { d -> d.id == drmId } != null
@@ -82,6 +88,8 @@ class M3uTool {
                     referer = chRaw.referer
                     tvgId = chRaw.tvgId
                     tvgName = chRaw.tvgName
+                    origin = chRaw.origin
+                    forwardedFor = chRaw.forwardedFor
                 }
                 val catName = chRaw.group.normalize()
                 val category = result.categories.firstOrNull { c -> c.name == catName }

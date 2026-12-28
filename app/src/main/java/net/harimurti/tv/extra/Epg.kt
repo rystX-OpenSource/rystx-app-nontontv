@@ -127,7 +127,7 @@ object EpgStore {
     }
 
     /** Background refresh; cached file reused while younger than TTL. */
-    fun refresh(urls: List<String>, force: Boolean = false) {
+    fun refresh(urls: List<String>, force: Boolean = false, headersSpec: String? = null, proxySpec: String? = null) {
         val clean = urls.map { it.trim() }.filter { it.startsWith("http") }.distinct()
         if (clean.isEmpty() || refreshing) return
         refreshing = true
@@ -135,7 +135,7 @@ object EpgStore {
             try {
                 val merged = HashMap<String, List<Programme>>()
                 for (url in clean) {
-                    try { merged.putAll(load(url, force)) }
+                    try { merged.putAll(load(url, force, headersSpec, proxySpec)) }
                     catch (e: Exception) { lastError = e.message; Log.w(TAG, "EPG $url: ${e.message}") }
                 }
                 if (merged.isNotEmpty()) { index = merged; lastError = null }
@@ -144,14 +144,15 @@ object EpgStore {
         }
     }
 
-    private fun load(url: String, force: Boolean): Map<String, List<Programme>> {
+    private fun load(url: String, force: Boolean, headersSpec: String? = null, proxySpec: String? = null): Map<String, List<Programme>> {
         val cache = File(App.context.cacheDir, "epg-" + url.hashCode().toUInt().toString(16) + ".xml")
         val fresh = cache.exists() && System.currentTimeMillis() - cache.lastModified() < TTL_MS
         if (!fresh || force) {
-            val client = OkHttpClient.Builder()
-                .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+            val client = GeoHttp.builder(proxySpec, Preferences().dohEnabled)
                 .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS).build()
-            client.newCall(Request.Builder().url(url).header("User-Agent", "NontonTV-rystX").build())
+            val req = Request.Builder().url(url).header("User-Agent", "NontonTV-rystX")
+            HeaderSpec.apply(req, HeaderSpec.parse(headersSpec))
+            client.newCall(req.build())
                 .execute().use { resp ->
                     if (!resp.isSuccessful) throw Exception("HTTP ${resp.code}")
                     val body = resp.body ?: throw Exception("empty body")

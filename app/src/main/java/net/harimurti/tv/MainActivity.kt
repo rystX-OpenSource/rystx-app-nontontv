@@ -116,7 +116,8 @@ open class MainActivity : AppCompatActivity() {
         if (preferences.epgUrl.isNotBlank()) epgUrls.add(preferences.epgUrl)
         preferences.sources?.forEach { if (it.active && it.epgUrl.isNotBlank()) epgUrls.add(it.epgUrl) }
         epgUrls.addAll(playlistSet.epgUrls)
-        EpgStore.refresh(epgUrls)
+        val geoSource = preferences.sources?.firstOrNull { it.active && (it.headers.isNotBlank() || it.proxy.isNotBlank()) }
+        EpgStore.refresh(epgUrls, headersSpec = geoSource?.headers, proxySpec = geoSource?.proxy)
         if (preferences.healthCheckOnLoad) runHealthCheck(force = false)
 
         // hide loading

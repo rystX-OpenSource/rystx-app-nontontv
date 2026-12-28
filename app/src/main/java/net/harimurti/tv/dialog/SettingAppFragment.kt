@@ -19,6 +19,7 @@ class SettingAppFragment : Fragment() {
         var reverseNavigation = false
         var epgUrl = ""
         var healthCheckOnLoad = false
+        var dohEnabled = false
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -92,6 +93,10 @@ class SettingAppFragment : Fragment() {
         binding.healthCheckOnLoad.apply {
             isChecked = healthCheckOnLoad
             setOnClickListener { healthCheckOnLoad = isChecked }
+        }
+        binding.dohEnabled.apply {
+            isChecked = dohEnabled
+            setOnClickListener { dohEnabled = isChecked }
         }
         binding.reverseNavigation.apply {
             isChecked = reverseNavigation

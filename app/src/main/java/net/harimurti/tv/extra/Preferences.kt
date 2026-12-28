@@ -38,6 +38,7 @@ class Preferences {
         private const val MAX_VIDEO_HEIGHT = "MAX_VIDEO_HEIGHT"
         private const val EPG_URL = "EPG_URL"
         private const val HEALTH_ON_LOAD = "HEALTH_ON_LOAD"
+        private const val DOH = "DOH_CLOUDFLARE"
     }
 
     var isFirstTime: Boolean
@@ -112,6 +113,11 @@ class Preferences {
     var epgUrl: String
         get() = preferences.getString(EPG_URL, "") ?: ""
         set(value) { editor.putString(EPG_URL, value.trim()); editor.apply() }
+
+    /** DNS-over-HTTPS (Cloudflare): helps DNS/ISP blocking, not IP geo-block. */
+    var dohEnabled: Boolean
+        get() = preferences.getBoolean(DOH, false)
+        set(value) { editor.putBoolean(DOH, value); editor.apply() }
 
     var healthCheckOnLoad: Boolean
         get() = preferences.getBoolean(HEALTH_ON_LOAD, false)

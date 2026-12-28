@@ -14,6 +14,10 @@ import net.harimurti.tv.R
 import net.harimurti.tv.databinding.ItemSourceBinding
 import net.harimurti.tv.dialog.SettingDialog
 import net.harimurti.tv.extra.Preferences
+import net.harimurti.tv.extra.ProxyParse
+import android.widget.EditText
+import android.widget.LinearLayout
+import androidx.appcompat.app.AlertDialog
 import net.harimurti.tv.model.Source
 
 interface SourceClickListener {
@@ -90,11 +94,37 @@ class SourcesAdapter(private val sources: ArrayList<Source>?):
                 show()
             }
         }
-        else {
-            val clipData = ClipData.newPlainText("url", source?.path)
-            val clipboard = context.getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-            clipboard.setPrimaryClip(clipData)
-            Toast.makeText(context, R.string.link_copied_to_clipboard, Toast.LENGTH_SHORT).show()
+        else if (source != null) {
+            // Long-press: edit per-source geo workaround (headers/proxy).
+            val headersInput = EditText(context).apply {
+                hint = context.getString(R.string.geo_headers_hint); setText(source.headers); setSingleLine(true)
+            }
+            val proxyInput = EditText(context).apply {
+                hint = context.getString(R.string.geo_proxy_hint); setText(source.proxy); setSingleLine(true)
+            }
+            val box = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(headersInput); addView(proxyInput)
+            }
+            AlertDialog.Builder(context)
+                .setTitle(R.string.geo_edit_title)
+                .setView(box)
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    val proxy = proxyInput.text.toString().trim()
+                    if (!ProxyParse.isValid(proxy)) {
+                        Toast.makeText(context, R.string.geo_invalid_proxy, Toast.LENGTH_SHORT).show()
+                    } else {
+                        source.headers = headersInput.text.toString().trim()
+                        source.proxy = proxy
+                        SettingDialog.isSourcesChanged = true
+                    }
+                }
+                .setNeutralButton(R.string.link_copied_to_clipboard) { _, _ ->
+                    val clipboard = context.getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("url", source.path))
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
         }
 
         return true

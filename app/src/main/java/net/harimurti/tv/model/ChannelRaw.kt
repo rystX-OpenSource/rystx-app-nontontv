@@ -11,4 +11,6 @@ class ChannelRaw {
     var referer: String? = null
     var tvgId: String? = null
     var tvgName: String? = null
+    var origin: String? = null
+    var forwardedFor: String? = null
 }

@@ -32,7 +32,7 @@ class SourceChecker {
         }
 
         // internet playlist
-        HttpClient(false)
+        HttpClient(false, source)
             .create(source?.path!!.toRequest())
             .enqueue(object: Callback {
                 override fun onFailure(call: Call, e: IOException) {

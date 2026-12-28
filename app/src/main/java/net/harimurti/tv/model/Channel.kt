@@ -18,4 +18,11 @@ class Channel {
     var tvgId: String? = null
     @SerializedName("tvg_name")
     var tvgName: String? = null
+    var origin: String? = null
+    @SerializedName("x_forwarded_for")
+    var forwardedFor: String? = null
+    /** Extra headers spec ("Name: value" lines), from playlist or source. */
+    var headers: String? = null
+    /** Proxy spec inherited from source; not serialized in playlists. */
+    @Transient var proxy: String? = null
 }

@@ -35,9 +35,14 @@ object ChannelHealth {
     private val cache = ConcurrentHashMap<String, HealthResult>()
     private val executor = Executors.newFixedThreadPool(3)
     @Volatile private var running = false
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(5, TimeUnit.SECONDS).readTimeout(5, TimeUnit.SECONDS)
-        .followRedirects(true).followSslRedirects(true).build()
+    private val clientCache = ConcurrentHashMap<String, OkHttpClient>()
+    private fun clientFor(channel: Channel): OkHttpClient {
+        val key = (channel.proxy ?: "") + "|" + Preferences().dohEnabled
+        return clientCache.getOrPut(key) {
+            GeoHttp.builder(channel.proxy, Preferences().dohEnabled)
+                .connectTimeout(5, TimeUnit.SECONDS).readTimeout(5, TimeUnit.SECONDS).build()
+        }
+    }
 
     fun cached(channel: Channel?): HealthResult? {
         val url = channel?.streamUrl ?: return null
@@ -82,9 +87,13 @@ object ChannelHealth {
 
     private fun request(url: String, channel: Channel, head: Boolean): Int {
         val builder = Request.Builder().url(url)
-            .header("User-Agent", channel.userAgent ?: "NontonTV-rystX")
-        channel.referer?.let { builder.header("Referer", it) }
+        val headers = HeaderSpec.merge(
+            HeaderSpec.parse(channel.headers),
+            mapOf("User-Agent" to (channel.userAgent ?: "NontonTV-rystX"),
+                  "Referer" to channel.referer, "Origin" to channel.origin,
+                  "X-Forwarded-For" to channel.forwardedFor))
+        HeaderSpec.apply(builder, headers)
         if (head) builder.head() else builder.header("Range", "bytes=0-1023").get()
-        client.newCall(builder.build()).execute().use { return it.code }
+        clientFor(channel).newCall(builder.build()).execute().use { return it.code }
     }
 }

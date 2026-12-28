@@ -67,6 +67,7 @@ class SettingDialog : DialogFragment() {
         SettingAppFragment.reverseNavigation = preferences.reverseNavigation
         SettingAppFragment.epgUrl = preferences.epgUrl
         SettingAppFragment.healthCheckOnLoad = preferences.healthCheckOnLoad
+        SettingAppFragment.dohEnabled = preferences.dohEnabled
         SettingSourcesFragment.sources = preferences.sources
         revertCountryId = preferences.countryId
 
@@ -93,6 +94,7 @@ class SettingDialog : DialogFragment() {
                 preferences.reverseNavigation = SettingAppFragment.reverseNavigation
                 preferences.epgUrl = SettingAppFragment.epgUrl
                 preferences.healthCheckOnLoad = SettingAppFragment.healthCheckOnLoad
+                preferences.dohEnabled = SettingAppFragment.dohEnabled
                 isSourcesChanged = true
                 // playlist sources
                 val sources = SettingSourcesFragment.sources

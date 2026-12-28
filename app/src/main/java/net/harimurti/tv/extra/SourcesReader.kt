@@ -27,6 +27,16 @@ class SourcesReader {
         return this
     }
 
+    /** Inherit source headers/proxy onto channels (channel values win). */
+    private fun stamp(playlist: Playlist?, source: Source) {
+        playlist?.categories?.forEach { cat ->
+            cat.channels?.forEach { ch ->
+                if (ch.headers.isNullOrBlank() && source.headers.isNotBlank()) ch.headers = source.headers
+                if (source.proxy.isNotBlank()) ch.proxy = source.proxy
+            }
+        }
+    }
+
     fun process(useCache: Boolean) {
         // send onFinish when sources is empty
         if (sources.isEmpty()) {
@@ -48,12 +58,13 @@ class SourcesReader {
         // read local playlist
         if (!source.path.isLinkUrl()) {
             val playlist = PlaylistHelper().readFile(source.path.toFile())
+            stamp(playlist, source)
             result?.onResponse(playlist)
             process(useCache); return
         }
 
         // get playlist from internet
-        HttpClient(useCache)
+        HttpClient(useCache, source)
             .create(source.path.toRequest())
             .enqueue(object: Callback {
                 override fun onFailure(call: Call, e: IOException) {
@@ -69,6 +80,7 @@ class SourcesReader {
                         if (response.isSuccessful) {
                             if (!content.isNullOrBlank()) {
                                 val playlist = content.toPlaylist()
+                                stamp(playlist, source)
                                 if (!playlist.isCategoriesEmpty()) result?.onResponse(playlist)
                                 else result?.onError(source.path, "parse error?")
                             } else result?.onError(source.path, "null content")
