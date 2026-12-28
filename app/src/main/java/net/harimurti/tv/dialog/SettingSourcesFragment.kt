@@ -41,9 +41,11 @@ class SettingSourcesFragment: Fragment() {
             extensions = arrayOf("json","m3u")
             selection_mode = DialogConfigs.MULTI_MODE
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                root = File(Environment.getExternalStorageDirectory().path)
-                error_dir = File(Environment.getExternalStorageDirectory().path)
-                offset  = File(Environment.getExternalStorageDirectory().path)
+                // Scoped storage (targetSdk 34): start in public Download,
+                // the one shared dir readable without legacy permission.
+                @Suppress("DEPRECATION")
+                val download = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                root = download; error_dir = download; offset = download
             } else {
                 root = File("/")
                 offset  = File("/mnt/sdcard:/storage")

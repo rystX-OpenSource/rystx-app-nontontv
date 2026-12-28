@@ -17,11 +17,12 @@ android {
         applicationId "com.rystx.nontontv"
         // Media3 1.8 requires minSdk 21; raised from 19 (p291 is API 28).
         minSdk 21
-        // Kept at 29 so legacy external-storage playlist files stay readable,
-        // same rationale as upstream. Revisit with scoped-storage migration.
-        targetSdk 29
-        versionCode 2401
-        versionName "2.4-rystx1"
+        // targetSdk 34 (Android 14); minSdk stays 21 so p291 (Android 9/API 28)
+        // still installs. Scoped storage handled: READ_EXTERNAL_STORAGE capped
+        // at API 32, file picker roots at public Download on API 30+.
+        targetSdk 34
+        versionCode 2402
+        versionName "2.4-rystx2"
         multiDexEnabled true
         vectorDrawables.useSupportLibrary true
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

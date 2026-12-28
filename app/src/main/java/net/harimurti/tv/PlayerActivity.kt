@@ -61,8 +61,9 @@ import net.harimurti.tv.model.Category
 import net.harimurti.tv.model.Channel
 import net.harimurti.tv.model.PlayData
 import net.harimurti.tv.model.Playlist
+import net.harimurti.tv.player.PlayerTimeFormat
+import net.harimurti.tv.player.StallWatchdog
 import java.util.*
-import kotlin.math.ceil
 
 class PlayerActivity : AppCompatActivity() {
     private var doubleBackToExitPressedOnce = false
@@ -76,9 +77,7 @@ class PlayerActivity : AppCompatActivity() {
     private lateinit var trackSelector: DefaultTrackSelector
     private var lastSeenTracks: Tracks? = null
     private var retryAttempt = 0
-    private var stallHandler: Handler? = null
-    private var lastFramePositionMs = -1L
-    private var stallChecks = 0
+    private val stallWatchdog = StallWatchdog({ player }) { onPlaybackFailure("stall") }
     private lateinit var bindingRoot: ActivityPlayerBinding
     private lateinit var bindingControl: CustomControlBinding
     private var handlerInfo: Handler? = null
@@ -242,24 +241,7 @@ class PlayerActivity : AppCompatActivity() {
             player?.duration!!), 0))
     }
 
-    private fun timeToString(time: Double): String {
-        val second = time.toInt()
-        val rsec = second % 60
-        val minute = ceil((second - rsec) / 60.0).toInt()
-        val rmin = minute % 60
-        val hour = ceil((minute - rmin) / 60.0).toInt()
-        return (if (hour > 0) forceTwoDigit(hour) + ":" else "") +
-                (if (rmin >= 0 || hour >= 0) forceTwoDigit(rmin) + ":" else "") +
-                forceTwoDigit(rsec)
-    }
-
-    private fun forceTwoDigit(inp: Int, length: Int = 2): String {
-        val added: Int = length - inp.toString().length
-        return if (added > 0) {
-            "0".repeat(added) + inp.toString()
-        } else {
-            inp.toString()
-        }
+    private fun timeToString(time: Double): String = PlayerTimeFormat.timeToString(time)
     }
 
     private fun setChannelInformation(visible: Boolean) {
@@ -467,36 +449,8 @@ class PlayerActivity : AppCompatActivity() {
         ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }.totalMem
     } catch (t: Throwable) { 0L }
 
-    /** Stall detection: buffering/ready with no position progress -> reload. */
-    private fun startStallWatchdog() {
-        stopStallWatchdog()
-        stallHandler = Handler(Looper.getMainLooper())
-        lastFramePositionMs = -1L
-        stallChecks = 0
-        val check = object : Runnable {
-            override fun run() {
-                val exo = player ?: return
-                if (exo.playWhenReady && exo.playbackState == Player.STATE_BUFFERING) {
-                    if (exo.currentPosition == lastFramePositionMs) stallChecks++
-                    else { stallChecks = 0; lastFramePositionMs = exo.currentPosition }
-                    // ~20 s stuck buffering with no progress: treat as stall
-                    if (stallChecks >= 4) {
-                        stallChecks = 0
-                        Log.w("PLAYER", "stall detected, reloading stream")
-                        onPlaybackFailure("stall")
-                        return
-                    }
-                } else stallChecks = 0
-                stallHandler?.postDelayed(this, 5_000)
-            }
-        }
-        stallHandler?.postDelayed(check, 5_000)
-    }
-
-    private fun stopStallWatchdog() {
-        stallHandler?.removeCallbacksAndMessages(null)
-        stallHandler = null
-    }
+    private fun startStallWatchdog() = stallWatchdog.start()
+    private fun stopStallWatchdog() = stallWatchdog.stop()
 
     private fun switchChannel(mode: Int): Boolean {
         if (isLocked) return true

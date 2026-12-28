@@ -114,7 +114,7 @@ class SplashActivity : AppCompatActivity() {
 
     private fun prepareWhatIsNeeded() {
         // ask to grant all permissions
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        if (Build.VERSION.SDK_INT in Build.VERSION_CODES.M..32) { // scoped storage: no legacy read perm on API 33+
             setStatus(R.string.status_checking_permission)
             val permissions = arrayOf(
                 Manifest.permission.READ_EXTERNAL_STORAGE
