@@ -27,6 +27,7 @@ fun Playlist?.mergeWith(playlist: Playlist?) {
     if (playlist == null) return
     playlist.categories.let { this?.categories?.addAll(it) }
     playlist.drmLicenses.let { this?.drmLicenses?.addAll(it) }
+    playlist.epgUrls.forEach { if (this?.epgUrls?.contains(it) == false) this.epgUrls.add(it) }
 }
 
 fun Playlist?.insertFavorite(channels: ArrayList<Channel>) {

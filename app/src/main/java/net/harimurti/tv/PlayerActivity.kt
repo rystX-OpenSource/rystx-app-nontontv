@@ -283,6 +283,18 @@ class PlayerActivity : AppCompatActivity() {
         )
     }
 
+    private fun updateEpgInfo() {
+        val (now, next) = EpgStore.nowNext(current)
+        val fmt = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+        bindingRoot.epgInfo.apply {
+            text = listOfNotNull(
+                now?.let { "▶ ${fmt.format(it.startMs)} ${it.title}" },
+                next?.let { "⏭ ${fmt.format(it.startMs)} ${it.title}" }
+            ).joinToString("\n")
+            visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+        }
+    }
+
     private fun lockControl(setLocked: Boolean) {
         isLocked = setLocked
         val visibility = if (setLocked) View.INVISIBLE else View.VISIBLE
@@ -333,6 +345,7 @@ class PlayerActivity : AppCompatActivity() {
         // set category & channel name
         bindingRoot.categoryName.text = category?.name?.trim()
         bindingRoot.channelName.text = current?.name?.trim()
+        updateEpgInfo()
 
         // create mediaitem
         val userAgent = current?.userAgent ?: "NontonTV/${BuildConfig.VERSION_NAME} (Android ${Build.VERSION.RELEASE})"

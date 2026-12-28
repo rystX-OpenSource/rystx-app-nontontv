@@ -34,5 +34,29 @@
             android:onLongClick="@{() -> clickListener.onLongClicked(modelChannel, catId, chId)}"
             app:onFocusChangeListener="@{clickListener.onFocusChanged}"/>
 
+        <TextView
+            android:id="@+id/health_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:padding="4dp"
+            android:textSize="10sp"
+            android:textColor="@android:color/white"
+            android:background="@drawable/osd_text_background"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/epg_now"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:padding="4dp"
+            android:textSize="10sp"
+            android:textColor="@android:color/white"
+            android:background="@drawable/osd_text_background"
+            android:visibility="gone" />
+
     </FrameLayout>
 </layout>

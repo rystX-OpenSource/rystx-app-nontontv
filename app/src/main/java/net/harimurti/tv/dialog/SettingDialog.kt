@@ -65,6 +65,8 @@ class SettingDialog : DialogFragment() {
         SettingAppFragment.bufferProfile = preferences.bufferProfile
         SettingAppFragment.maxVideoHeight = preferences.maxVideoHeight
         SettingAppFragment.reverseNavigation = preferences.reverseNavigation
+        SettingAppFragment.epgUrl = preferences.epgUrl
+        SettingAppFragment.healthCheckOnLoad = preferences.healthCheckOnLoad
         SettingSourcesFragment.sources = preferences.sources
         revertCountryId = preferences.countryId
 
@@ -89,6 +91,9 @@ class SettingDialog : DialogFragment() {
                 preferences.bufferProfile = SettingAppFragment.bufferProfile
                 preferences.maxVideoHeight = SettingAppFragment.maxVideoHeight
                 preferences.reverseNavigation = SettingAppFragment.reverseNavigation
+                preferences.epgUrl = SettingAppFragment.epgUrl
+                preferences.healthCheckOnLoad = SettingAppFragment.healthCheckOnLoad
+                isSourcesChanged = true
                 // playlist sources
                 val sources = SettingSourcesFragment.sources
                 if (sources?.filter { s -> s.active }?.size == 0) {

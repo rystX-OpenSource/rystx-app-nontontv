@@ -59,12 +59,15 @@ open class MainActivity : AppCompatActivity() {
         // set button click listner
         binding.buttonSearch.setOnClickListener{ openSearch() }
         binding.buttonRefresh.setOnClickListener { updatePlaylist(false) }
+        // Manual channel health check: long-press refresh (D-pad friendly)
+        binding.buttonRefresh.setOnLongClickListener { runHealthCheck(force = true); true }
         binding.buttonSettings.setOnClickListener{ openSettings() }
         binding.buttonExit.setOnClickListener { finish() }
 
         // local broadcast receiver to update playlist
         LocalBroadcastManager.getInstance(this)
             .registerReceiver(broadcastReceiver, IntentFilter(MAIN_CALLBACK))
+        EpgStore.addListener(epgListener)
 
         // set playlist
         if (!Playlist.cached.isCategoriesEmpty()) setPlaylistToAdapter(Playlist.cached)
@@ -108,6 +111,14 @@ open class MainActivity : AppCompatActivity() {
         Playlist.cached = playlistSet
         helper.writeCache(playlistSet)
 
+        // EPG (global setting + per-source + playlist x-tvg-url) in background
+        val epgUrls = mutableListOf<String>()
+        if (preferences.epgUrl.isNotBlank()) epgUrls.add(preferences.epgUrl)
+        preferences.sources?.forEach { if (it.active && it.epgUrl.isNotBlank()) epgUrls.add(it.epgUrl) }
+        epgUrls.addAll(playlistSet.epgUrls)
+        EpgStore.refresh(epgUrls)
+        if (preferences.healthCheckOnLoad) runHealthCheck(force = false)
+
         // hide loading
         setLoadingPlaylist(false)
         Toast.makeText(applicationContext, R.string.playlist_updated, Toast.LENGTH_SHORT).show()
@@ -117,6 +128,19 @@ open class MainActivity : AppCompatActivity() {
             val intent = Intent(this, PlayerActivity::class.java)
             intent.putExtra(PlayData.VALUE, preferences.watched)
             this.startActivity(intent)
+        }
+    }
+
+    private val epgListener: () -> Unit = { if (::adapter.isInitialized) adapter.notifyDataSetChanged() }
+
+    private fun runHealthCheck(force: Boolean) {
+        val channels = Playlist.cached.categories.flatMap { it.channels ?: emptyList() }
+        if (channels.isEmpty()) return
+        Toast.makeText(this, R.string.health_checking, Toast.LENGTH_SHORT).show()
+        ChannelHealth.checkAll(channels, force) {
+            if (::adapter.isInitialized) adapter.notifyDataSetChanged()
+            if (!ChannelHealth.isRunning())
+                Toast.makeText(this, R.string.health_done, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -188,6 +212,7 @@ open class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        EpgStore.removeListener(epgListener)
         LocalBroadcastManager.getInstance(this)
             .unregisterReceiver(broadcastReceiver)
         super.onDestroy()

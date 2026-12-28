@@ -17,6 +17,8 @@ class SettingAppFragment : Fragment() {
         var bufferProfile = ""        // "" = auto
         var maxVideoHeight = -1       // -1 = auto, 0 = no cap
         var reverseNavigation = false
+        var epgUrl = ""
+        var healthCheckOnLoad = false
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -81,6 +83,16 @@ class SettingAppFragment : Fragment() {
             }
         }
 
+        binding.epgUrl.setText(epgUrl)
+        binding.epgUrl.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(s: android.text.Editable?) { epgUrl = s?.toString()?.trim() ?: "" }
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        })
+        binding.healthCheckOnLoad.apply {
+            isChecked = healthCheckOnLoad
+            setOnClickListener { healthCheckOnLoad = isChecked }
+        }
         binding.reverseNavigation.apply {
             isChecked = reverseNavigation
             setOnClickListener {

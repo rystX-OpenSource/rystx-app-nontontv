@@ -14,6 +14,12 @@ class M3uTool {
         val lines = content?.lines() ?: throw Exception("Empty Content")
         lines.forEach {
             if (it.isBlank()) return@forEach
+            if (it.startsWith("#EXTM3U")) {
+                val epg = it.findPattern(".*(?:x-tvg-url|url-tvg)=\"(.*?)\"")
+                epg?.split(",")?.map { u -> u.trim() }?.filter { u -> u.isNotEmpty() }
+                    ?.forEach { u -> if (u !in result.epgUrls) result.epgUrls.add(u) }
+                return@forEach
+            }
             if (it.startsWith("#EXTVLCOPT")) {
                 if (it.contains("user-agent"))
                     chRaw.userAgent = it.findPattern(".*http-user-agent=(.+?)\$")
@@ -41,6 +47,8 @@ class M3uTool {
                 chRaw.name = it.findPattern(".*,(.+?)\$")
                 chRaw.group = it.findPattern(".*group-title=\"(.*?)\".*") ?: chRaw.group
                 chRaw.logoUrl = it.findPattern(".*tvg-logo=\"(.*?)\".*")
+                chRaw.tvgId = it.findPattern(".*tvg-id=\\"(.*?)\\".*")
+                chRaw.tvgName = it.findPattern(".*tvg-name=\\"(.*?)\\".*")
 
                 if (chRaw.name.isNullOrBlank()) chRaw.name = "NO NAME"
                 if (chRaw.group.isNullOrBlank()) chRaw.group = "UNCATAGORIZED"
@@ -72,6 +80,8 @@ class M3uTool {
                     this.drmId = drmId
                     userAgent = chRaw.userAgent
                     referer = chRaw.referer
+                    tvgId = chRaw.tvgId
+                    tvgName = chRaw.tvgName
                 }
                 val catName = chRaw.group.normalize()
                 val category = result.categories.firstOrNull { c -> c.name == catName }

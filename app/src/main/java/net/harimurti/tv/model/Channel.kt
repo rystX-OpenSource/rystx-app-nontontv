@@ -14,4 +14,8 @@ class Channel {
     var userAgent: String? = null
     @SerializedName("referer")
     var referer: String? = null
+    @SerializedName("tvg_id")
+    var tvgId: String? = null
+    @SerializedName("tvg_name")
+    var tvgName: String? = null
 }

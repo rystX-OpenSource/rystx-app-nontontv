@@ -18,6 +18,9 @@ import net.harimurti.tv.extension.*
 import net.harimurti.tv.model.Channel
 import net.harimurti.tv.model.PlayData
 import net.harimurti.tv.model.Playlist
+import net.harimurti.tv.extra.ChannelHealth
+import net.harimurti.tv.extra.EpgStore
+import net.harimurti.tv.extra.HealthClassify
 
 interface ChannelClickListener {
     fun onClicked(ch: Channel, catId: Int, chId: Int)
@@ -50,6 +53,22 @@ class ChannelAdapter (val channels: ArrayList<Channel>?, private val catId: Int,
         viewHolder.itemChBinding.catId = catId
         viewHolder.itemChBinding.chId = position
         viewHolder.itemChBinding.clickListener = this
+        // EPG now/next + health badge (D-pad focus stays on the button)
+        val (now, next) = EpgStore.nowNext(channel)
+        viewHolder.itemChBinding.epgNow.apply {
+            text = when {
+                now != null && next != null -> "▶ ${now.title}\n⏭ ${next.title}"
+                now != null -> "▶ ${now.title}"
+                next != null -> "⏭ ${next.title}"
+                else -> ""
+            }
+            visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+        }
+        val health = ChannelHealth.cached(channel)
+        viewHolder.itemChBinding.healthBadge.apply {
+            text = health?.let { HealthClassify.badge(it.status) } ?: ""
+            visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+        }
     }
 
     override fun getItemCount(): Int {

@@ -153,6 +153,32 @@
                 android:minHeight="@dimen/setting_switch_min_height"
                 android:entries="@array/max_video_height_entries" />
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/setting_switch_margin"
+                android:layout_marginEnd="@dimen/setting_switch_margin"
+                android:text="@string/epg_url" />
+
+            <EditText
+                android:id="@+id/epg_url"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/setting_switch_margin"
+                android:layout_marginEnd="@dimen/setting_switch_margin"
+                android:hint="https://example.com/epg.xml.gz"
+                android:inputType="textUri"
+                android:singleLine="true" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/health_check_on_load"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/setting_switch_margin"
+                android:layout_marginEnd="@dimen/setting_switch_margin"
+                android:minHeight="@dimen/setting_switch_min_height"
+                android:text="@string/health_check_on_load" />
+
             <androidx.appcompat.widget.SwitchCompat
                 android:id="@+id/reverse_navigation"
                 android:layout_width="match_parent"

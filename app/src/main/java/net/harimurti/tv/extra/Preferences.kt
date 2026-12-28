@@ -36,6 +36,8 @@ class Preferences {
         private const val COUNTRY_ID = "COUNTRY_ID"
         private const val BUFFER_PROFILE = "BUFFER_PROFILE"
         private const val MAX_VIDEO_HEIGHT = "MAX_VIDEO_HEIGHT"
+        private const val EPG_URL = "EPG_URL"
+        private const val HEALTH_ON_LOAD = "HEALTH_ON_LOAD"
     }
 
     var isFirstTime: Boolean
@@ -105,6 +107,15 @@ class Preferences {
     var maxVideoHeight: Int
         get() = preferences.getInt(MAX_VIDEO_HEIGHT, -1)
         set(value) { editor.putInt(MAX_VIDEO_HEIGHT, value); editor.apply() }
+
+    /** Global XMLTV EPG URL (gzip ok); empty = use playlist x-tvg-url only. */
+    var epgUrl: String
+        get() = preferences.getString(EPG_URL, "") ?: ""
+        set(value) { editor.putString(EPG_URL, value.trim()); editor.apply() }
+
+    var healthCheckOnLoad: Boolean
+        get() = preferences.getBoolean(HEALTH_ON_LOAD, false)
+        set(value) { editor.putBoolean(HEALTH_ON_LOAD, value); editor.apply() }
 
     var reverseNavigation: Boolean
         get() = preferences.getBoolean(REVERSE_NAVIGATION, false)

@@ -9,4 +9,6 @@ class ChannelRaw {
     var drmKey: String? = null
     var userAgent: String? = null
     var referer: String? = null
+    var tvgId: String? = null
+    var tvgName: String? = null
 }
